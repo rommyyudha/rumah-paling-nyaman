@@ -7,7 +7,6 @@
   <style>
     :root {
       --bg: #121212;
-      --surface: #181818;
       --text: #ffffff;
       --muted: #b3b3b3;
       --spotify: #1db954;
@@ -17,78 +16,152 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% -10%, rgba(29, 185, 84, 0.25), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(29, 185, 84, 0.25), transparent 45%),
+        radial-gradient(circle at 15% 30%, rgba(120, 48, 72, 0.3), transparent 42%),
+        var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
       padding: 16px;
     }
-    .player { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    .player {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
     .cover {
-      width: 100%; aspect-ratio: 1 / 1; border-radius: 14px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
       background: linear-gradient(145deg, #2b1a23, #4b2333 50%, #163024);
-      display: flex; flex-direction: column; justify-content: flex-end; padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+    .cover-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a8f0c2;
+      margin-bottom: 6px;
     }
     .cover h1 { margin: 0 0 6px; font-size: 28px; }
-    .cover p { margin: 0; color: rgba(255,255,255,0.85); font-size: 14px; }
-    .controls { display: flex; align-items: center; justify-content: center; gap: 16px; }
-    .play-btn {
-      width: 64px; height: 64px; border-radius: 50%; border: 0;
-      background: #fff; color: #000; font-size: 24px; font-weight: 700; cursor: pointer;
+    .cover p { margin: 0; color: rgba(255, 255, 255, 0.85); font-size: 14px; }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
     }
-    .btn-sm {
-      background: var(--surface); color: var(--text); border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 999px; padding: 8px 12px; font-size: 12px; cursor: pointer;
+    .icon-btn {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: #000000;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
     }
     input[type="range"] { width: 100%; accent-color: var(--spotify); }
-    .time-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-    .diag {
-      background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #ffd2dc; line-height: 1.45;
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
     .lyrics-card {
       background: linear-gradient(180deg, #5e2739, #3a1824);
-      border-radius: 16px; padding: 16px;
+      border-radius: 16px;
+      padding: 16px;
     }
-    .lyrics-box { height: 240px; overflow-y: auto; padding: 80px 4px; scroll-behavior: smooth; }
-    .line { padding: 8px 6px; font-size: 17px; font-weight: 700; color: rgba(255,255,255,0.45); cursor: pointer; }
-    .line.active { color: #fff; font-size: 20px; }
+    .lyrics-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .lyrics-box {
+      height: 250px;
+      overflow-y: auto;
+      padding: 85px 4px;
+      scroll-behavior: smooth;
+    }
+    .line {
+      padding: 8px 6px;
+      font-size: 17px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+    .line.active { color: #ffffff; font-size: 20px; transform: scale(1.02); }
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
   <main class="player">
     <section class="cover">
-      <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a8f0c2;margin-bottom:6px;">Untuk istriku tersayang, Ela Rukmana</div>
+      <div class="cover-tag">Untuk istriku tersayang, Ela Rukmana</div>
       <h1>Rumah Paling Nyaman</h1>
-      <p>Spotify-style player • GitHub Pages</p>
+      <p>Spesial buat kamu • Tap play &amp; pakai earphone</p>
     </section>
 
-    <input id="seek" type="range" min="0" max="1000" value="0" />
+    <input id="seek" type="range" min="0" max="100" value="0" step="0.1" />
     <div class="time-row">
       <span id="curTime">0:00</span>
       <span id="durTime">0:00</span>
     </div>
 
     <div class="controls">
-      <button id="playBtn" class="play-btn" type="button">▶</button>
-      <button id="checkBtn" class="btn-sm" type="button">Cek File Audio</button>
-      <label class="btn-sm">
-        Pilih MP3
-        <input id="fileInput" type="file" accept="audio/*" hidden />
-      </label>
+      <button id="prevBtn" class="icon-btn" type="button" title="Mundur 10 detik">⏮</button>
+      <button id="playBtn" class="play-btn" type="button" title="Putar / Jeda">▶</button>
+      <button id="nextBtn" class="icon-btn" type="button" title="Maju 10 detik">⏭</button>
     </div>
 
-    <div class="diag" id="diagBox">Menunggu interaksi...</div>
-
     <section class="lyrics-card">
+      <div class="lyrics-head">
+        <span>Lirik</span>
+        <span style="color:rgba(255,255,255,.7);font-weight:500;">Tap baris untuk lompat</span>
+      </div>
       <div class="lyrics-box" id="lyricsBox"></div>
     </section>
 
-    <audio id="audio" preload="metadata"></audio>
+    <div class="footer-note">
+      <span id="statusText">Audio: ./ela-aditya.mp3</span>
+      <label>
+        Pilih MP3 lokal:
+        <input id="fileInput" type="file" accept="audio/*" style="max-width:150px;" />
+      </label>
+    </div>
+
+    <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
   </main>
 
   <script>
-    const AUDIO_URL = new URL("./ela-aditya.mp3", window.location.href).href;
     const lyrics = [
       { t: 0, text: "♪ Intro akustik..." },
       { t: 13, text: "Rumah paling nyaman" },
@@ -106,89 +179,85 @@
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
-    const checkBtn = document.getElementById("checkBtn");
-    const fileInput = document.getElementById("fileInput");
-    const diagBox = document.getElementById("diagBox");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
     const seek = document.getElementById("seek");
     const curTime = document.getElementById("curTime");
     const durTime = document.getElementById("durTime");
     const lyricsBox = document.getElementById("lyricsBox");
+    const statusText = document.getElementById("statusText");
+    const fileInput = document.getElementById("fileInput");
 
-    audio.src = AUDIO_URL;
-
-    let activeIdx = 0;
-    const lineEls = lyrics.map((item, i) => {
-      const d = document.createElement("div");
-      d.className = "line";
-      d.textContent = item.text;
-      d.onclick = () => { audio.currentTime = item.t; audio.play().catch(()=>{}); };
-      lyricsBox.appendChild(d);
-      return d;
+    const lineEls = lyrics.map((item) => {
+      const div = document.createElement("div");
+      div.className = "line";
+      div.textContent = item.text;
+      div.addEventListener("click", () => {
+        audio.currentTime = item.t;
+        audio.play().catch(() => {});
+      });
+      lyricsBox.appendChild(div);
+      return div;
     });
 
-    const fmt = (s) => !Number.isFinite(s) ? "0:00" : `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+    const fmt = (sec) => {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      return `${m}:${s}`;
+    };
 
-    async function cekAudio() {
-      try {
-        const res = await fetch(audio.currentSrc, { cache: "no-store" });
-        const ct = res.headers.get("content-type") || "-";
-        const cl = res.headers.get("content-length") || "-";
-        diagBox.textContent = `HTTP ${res.status} | type: ${ct} | size: ${cl} | readyState: ${audio.readyState}`;
-      } catch (e) {
-        diagBox.textContent = `Fetch gagal: ${e.message}`;
-      }
-    }
-
-    checkBtn.onclick = cekAudio;
-
-    playBtn.onclick = async () => {
+    playBtn.addEventListener("click", () => {
       if (audio.paused) {
-        try {
-          await audio.play();
-          diagBox.textContent = "Sedang diputar.";
-        } catch (e) {
-          diagBox.textContent = `Play ditolak/gagal: ${e.name} — ${e.message}`;
-          cekAudio();
-        }
+        audio.play().catch(() => {
+          statusText.textContent = "Gagal memutar — pastikan ela-aditya.mp3 ada di repo.";
+        });
       } else {
         audio.pause();
       }
-    };
+    });
 
-    audio.onplay = () => (playBtn.textContent = "❚❚");
-    audio.onpause = () => (playBtn.textContent = "▶");
-    audio.onerror = () => {
-      const code = audio.error ? audio.error.code : 0;
-      diagBox.textContent = `Audio error code ${code} (1=aborted, 2=network, 3=decode, 4=src not supported)`;
-    };
+    prevBtn.addEventListener("click", () => {
+      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
+    });
+    nextBtn.addEventListener("click", () => {
+      audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 10);
+    });
 
-    fileInput.onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      audio.src = URL.createObjectURL(f);
-      diagBox.textContent = `Pakai file lokal: ${f.name} (${Math.round(f.size/1024)} KB)`;
-      audio.play().catch((err) => (diagBox.textContent = `Local play gagal: ${err.message}`));
-    };
+    audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
+    audio.addEventListener("pause", () => (playBtn.textContent = "▶"));
 
-    function loop() {
+    audio.addEventListener("timeupdate", () => {
       const cur = audio.currentTime || 0;
       const dur = audio.duration || 0;
       curTime.textContent = fmt(cur);
       durTime.textContent = fmt(dur);
-      if (dur > 0) seek.value = String(Math.round((cur / dur) * 1000));
-      let idx = 0;
-      for (let i = 0; i < lyrics.length; i++) if (cur >= lyrics[i].t) idx = i;
-      if (idx !== activeIdx) {
-        activeIdx = idx;
-        lineEls.forEach((el, i) => el.classList.toggle("active", i === idx));
-        lineEls[idx]?.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
-      requestAnimationFrame(loop);
-    }
+      if (dur > 0) seek.value = (cur / dur) * 100;
 
-    seek.oninput = () => { if (audio.duration) audio.currentTime = (Number(seek.value)/1000) * audio.duration; };
-    cekAudio();
-    requestAnimationFrame(loop);
+      let activeIdx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        if (cur >= lyrics[i].t) activeIdx = i;
+      }
+      lineEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+      const activeEl = lineEls[activeIdx];
+      if (activeEl) {
+        lyricsBox.scrollTop = activeEl.offsetTop - lyricsBox.clientHeight / 2 + activeEl.clientHeight / 2;
+      }
+    });
+
+    seek.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      audio.src = URL.createObjectURL(file);
+      statusText.textContent = `Audio lokal: ${file.name}`;
+      audio.play().catch(() => {});
+    });
   </script>
 </body>
 </html>
