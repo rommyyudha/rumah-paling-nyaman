@@ -77,6 +77,29 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .offset-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .offset-btns { display: flex; gap: 6px; }
+    .offset-btns button {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     input[type="range"] { width: 100%; accent-color: var(--spotify); }
     .time-row {
       display: flex;
@@ -142,6 +165,15 @@
       <button id="nextBtn" class="icon-btn" type="button" title="Maju 10 detik">⏭</button>
     </div>
 
+    <div class="offset-bar">
+      <span id="offsetLabel">Geser lirik: +0.0s (lebih cepat = +)</span>
+      <div class="offset-btns">
+        <button id="slowerBtn" type="button">-0.5s</button>
+        <button id="fasterBtn" type="button">+0.5s</button>
+        <button id="resetOffsetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
     <section class="lyrics-card">
       <div class="lyrics-head">
         <span>Lirik</span>
@@ -162,19 +194,20 @@
   </main>
 
   <script>
+    // Dimajukan sedikit agar lebih cepat mengikuti vokal
     const lyrics = [
       { t: 0, text: "♪ Intro akustik..." },
-      { t: 13, text: "Rumah paling nyaman" },
-      { t: 20, text: "Pagi lewat siang, selimut masih jadi raja" },
-      { t: 28, text: "Katanya mau gerak, tapi rebahan pilihan mutlak" },
-      { t: 36, text: "Badan terasa capek setelah hari yang panjang" },
-      { t: 44, text: "Di balik mager itu, ada tenangnya dunia" },
-      { t: 53, text: "Handuk tersampir manis di ujung kursi" },
-      { t: 61, text: "Sore pun datang, mandi masih nanti-nanti" },
-      { t: 70, text: "Ela Rukmana, suaramu menembus ruang tamu" },
-      { t: 79, text: "Kadang bikin kaget, kadang bikin tersipu" },
-      { t: 87, text: "Namun di situlah aku tahu kamu utuh apa adanya" },
-      { t: 96, text: "Kamu tetap rumah paling nyaman untukku" }
+      { t: 9.5, text: "Rumah paling nyaman" },
+      { t: 16.5, text: "Pagi lewat siang, selimut masih jadi raja" },
+      { t: 24, text: "Katanya mau gerak, tapi rebahan pilihan mutlak" },
+      { t: 31.5, text: "Badan terasa capek setelah hari yang panjang" },
+      { t: 39, text: "Di balik mager itu, ada tenangnya dunia" },
+      { t: 47.5, text: "Handuk tersampir manis di ujung kursi" },
+      { t: 55.5, text: "Sore pun datang, mandi masih nanti-nanti" },
+      { t: 64, text: "Ela Rukmana, suaramu menembus ruang tamu" },
+      { t: 72.5, text: "Kadang bikin kaget, kadang bikin tersipu" },
+      { t: 80.5, text: "Namun di situlah aku tahu kamu utuh apa adanya" },
+      { t: 89, text: "Kamu tetap rumah paling nyaman untukku" }
     ];
 
     const audio = document.getElementById("audio");
@@ -187,13 +220,29 @@
     const lyricsBox = document.getElementById("lyricsBox");
     const statusText = document.getElementById("statusText");
     const fileInput = document.getElementById("fileInput");
+    const offsetLabel = document.getElementById("offsetLabel");
+    const slowerBtn = document.getElementById("slowerBtn");
+    const fasterBtn = document.getElementById("fasterBtn");
+    const resetOffsetBtn = document.getElementById("resetOffsetBtn");
+
+    let lyricOffset = 0;
+
+    function updateOffsetLabel() {
+      const sign = lyricOffset >= 0 ? "+" : "";
+      offsetLabel.textContent = `Geser lirik: ${sign}${lyricOffset.toFixed(1)}s`;
+    }
+
+    slowerBtn.addEventListener("click", () => { lyricOffset -= 0.5; updateOffsetLabel(); });
+    fasterBtn.addEventListener("click", () => { lyricOffset += 0.5; updateOffsetLabel(); });
+    resetOffsetBtn.addEventListener("click", () => { lyricOffset = 0; updateOffsetLabel(); });
+    updateOffsetLabel();
 
     const lineEls = lyrics.map((item) => {
       const div = document.createElement("div");
       div.className = "line";
       div.textContent = item.text;
       div.addEventListener("click", () => {
-        audio.currentTime = item.t;
+        audio.currentTime = Math.max(0, item.t - lyricOffset);
         audio.play().catch(() => {});
       });
       lyricsBox.appendChild(div);
@@ -230,13 +279,14 @@
     audio.addEventListener("timeupdate", () => {
       const cur = audio.currentTime || 0;
       const dur = audio.duration || 0;
+      const syncedCur = cur + lyricOffset;
       curTime.textContent = fmt(cur);
       durTime.textContent = fmt(dur);
       if (dur > 0) seek.value = (cur / dur) * 100;
 
       let activeIdx = 0;
       for (let i = 0; i < lyrics.length; i++) {
-        if (cur >= lyrics[i].t) activeIdx = i;
+        if (syncedCur >= lyrics[i].t) activeIdx = i;
       }
       lineEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
       const activeEl = lineEls[activeIdx];
