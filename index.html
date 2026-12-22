@@ -283,43 +283,4 @@
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
-        audio.play().catch(() => {
-          statusText.textContent = "Gagal memutar — cek ./ela-aditya.mp3 di repo.";
-        });
-      } else {
-        audio.pause();
-      }
-    });
-
-    audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
-    audio.addEventListener("pause", () => (playBtn.textContent = "▶"));
-
-    audio.addEventListener("timeupdate", () => {
-      const cur = audio.currentTime || 0;
-      const dur = audio.duration || 0;
-      curTime.textContent = fmt(cur);
-      durTime.textContent = fmt(dur);
-      if (dur > 0) seek.value = (cur / dur) * 100;
-
-      let activeIdx = 0;
-      for (let i = 0; i < lyrics.length; i++) {
-        if (cur >= lyrics[i].t) activeIdx = i;
-      }
-      if (activeIdx !== lastActiveIdx) {
-        lastActiveIdx = activeIdx;
-        lineEls.forEach((el, i) => {
-          el.classList.toggle("active", i === activeIdx);
-          el.classList.toggle("passed", i < activeIdx);
-        });
-        if (autoScroll) scrollToActive(lineEls[activeIdx]);
-      }
-    });
-
-    seek.addEventListener("input", () => {
-      if (audio.duration) {
-        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
-      }
-    });
-  </script>
-</body>
-</html>
+        audio.play().catch
