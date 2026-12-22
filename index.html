@@ -6,212 +6,193 @@
   <title>Rumah Paling Nyaman — Untuk Ela Rukmana</title>
   <style>
     :root {
-      --bg: #121212;
+      --bg: #170d14;
       --text: #ffffff;
-      --muted: #b3b3b3;
+      --muted: rgba(255, 255, 255, 0.56);
       --spotify: #1db954;
+      --dock: rgba(18, 14, 18, 0.9);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(29, 185, 84, 0.25), transparent 45%),
-        radial-gradient(circle at 15% 30%, rgba(120, 48, 72, 0.3), transparent 42%),
-        var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 16px;
+      overflow-x: hidden;
     }
-    .player {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(
+          180deg,
+          rgba(16, 10, 15, 0.72) 0%,
+          rgba(23, 13, 20, 0.82) 55%,
+          rgba(14, 10, 14, 0.94) 100%
+        ),
+        url("./13303.jpg") center 30% / cover no-repeat;
+      filter: blur(2px) saturate(1.05);
+      transform: scale(1.04);
+      pointer-events: none;
     }
-    .cover {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #2b1a23, #4b2333 50%, #163024);
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, rgba(23, 13, 20, 0.94), rgba(23, 13, 20, 0));
+      backdrop-filter: blur(8px);
     }
-    .cover-tag {
+    .title-wrap { min-width: 0; }
+    .kicker {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: #a8f0c2;
-      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .cover h1 { margin: 0 0 6px; font-size: 28px; }
-    .cover p { margin: 0; color: rgba(255, 255, 255, 0.85); font-size: 14px; }
+    .song-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .follow-btn {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lyrics-screen {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 22px 175px;
+    }
+    .line {
+      padding: 14px 6px;
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: color 0.22s ease;
+    }
+    .line.passed { color: rgba(255, 255, 255, 0.76); }
+    .line.active { color: #ffffff; }
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--dock);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      padding: 10px 16px 14px;
+    }
+    .dock-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--spotify); margin: 0; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-variant-numeric: tabular-nums;
+    }
     .controls {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 24px;
-    }
-    .icon-btn {
-      background: transparent;
-      border: 0;
-      color: #fff;
-      font-size: 22px;
-      cursor: pointer;
+      gap: 10px;
     }
     .play-btn {
-      width: 64px;
-      height: 64px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 0;
       background: #ffffff;
       color: #000000;
-      font-size: 24px;
+      font-size: 18px;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .offset-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .offset-btns { display: flex; gap: 6px; }
-    .offset-btns button {
+    .mini-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #fff;
       border: 0;
       border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--spotify); }
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .lyrics-card {
-      background: linear-gradient(180deg, #5e2739, #3a1824);
-      border-radius: 16px;
-      padding: 16px;
-      overflow: hidden;
-    }
-    .lyrics-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .follow-btn {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 0;
-      border-radius: 999px;
-      padding: 5px 11px;
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-    }
-    .lyrics-box {
-      height: 280px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      padding: 12px 10px 48px;
-      overscroll-behavior: contain;
-    }
-    .line {
-      padding: 10px 8px;
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.4;
-      color: rgba(255, 255, 255, 0.45);
-      cursor: pointer;
-      overflow-wrap: anywhere;
-      transition: color 0.2s ease;
-    }
-    .line.active {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-    }
-    .footer-note {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <main class="player">
-    <section class="cover">
-      <div class="cover-tag">Untuk istriku tersayang, Ela Rukmana</div>
-      <h1>Rumah Paling Nyaman</h1>
-      <p>Spesial buat kamu • Tap play &amp; pakai earphone</p>
-    </section>
+  <div class="wallpaper" aria-hidden="true"></div>
 
-    <input id="seek" type="range" min="0" max="100" value="0" step="0.1" />
-    <div class="time-row">
-      <span id="curTime">0:00</span>
-      <span id="durTime">0:00</span>
+  <header class="header">
+    <div class="title-wrap">
+      <div class="kicker">Untuk istriku tersayang, Ela Rukmana</div>
+      <div class="song-title">Rumah Paling Nyaman</div>
     </div>
+    <button id="followBtn" class="follow-btn" type="button">Auto-scroll: ON</button>
+  </header>
 
-    <div class="controls">
-      <button id="prevBtn" class="icon-btn" type="button" title="Mundur 10 detik">⏮</button>
-      <button id="playBtn" class="play-btn" type="button" title="Putar / Jeda">▶</button>
-      <button id="nextBtn" class="icon-btn" type="button" title="Maju 10 detik">⏭</button>
-    </div>
+  <main class="lyrics-screen" id="lyricsScreen"></main>
 
-    <div class="offset-bar">
-      <span id="offsetLabel">Geser lirik: +0.0s</span>
-      <div class="offset-btns">
-        <button id="slowerBtn" type="button">-0.5s</button>
-        <button id="fasterBtn" type="button">+0.5s</button>
-        <button id="resetOffsetBtn" type="button">Reset</button>
+  <footer class="dock">
+    <div class="dock-inner">
+      <input id="seek" type="range" min="0" max="100" value="0" step="0.1" />
+      <div class="row">
+        <div class="controls">
+          <button id="playBtn" class="play-btn" type="button" title="Putar / Jeda">▶</button>
+          <span id="curTime">0:00</span>
+          <span>/</span>
+          <span id="durTime">0:00</span>
+        </div>
+        <label class="mini-btn" style="cursor:pointer;">
+          MP3 lokal
+          <input id="fileInput" type="file" accept="audio/*" hidden />
+        </label>
+      </div>
+      <div class="row">
+        <span id="statusText">Audio: ./ela-aditya.mp3 • Tap baris lirik untuk lompat</span>
       </div>
     </div>
+  </footer>
 
-    <section class="lyrics-card">
-      <div class="lyrics-head">
-        <span>Lirik</span>
-        <button id="followBtn" class="follow-btn" type="button">Auto-scroll: ON</button>
-      </div>
-      <div class="lyrics-box" id="lyricsBox"></div>
-    </section>
-
-    <div class="footer-note">
-      <span id="statusText">Audio: ./ela-aditya.mp3</span>
-      <label>
-        Pilih MP3 lokal:
-        <input id="fileInput" type="file" accept="audio/*" style="max-width:150px;" />
-      </label>
-    </div>
-
-    <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
-  </main>
+  <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
 
   <script>
     const lyrics = [
@@ -231,63 +212,41 @@
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
     const seek = document.getElementById("seek");
     const curTime = document.getElementById("curTime");
     const durTime = document.getElementById("durTime");
-    const lyricsBox = document.getElementById("lyricsBox");
-    const statusText = document.getElementById("statusText");
-    const fileInput = document.getElementById("fileInput");
-    const offsetLabel = document.getElementById("offsetLabel");
-    const slowerBtn = document.getElementById("slowerBtn");
-    const fasterBtn = document.getElementById("fasterBtn");
-    const resetOffsetBtn = document.getElementById("resetOffsetBtn");
+    const lyricsScreen = document.getElementById("lyricsScreen");
     const followBtn = document.getElementById("followBtn");
+    const fileInput = document.getElementById("fileInput");
+    const statusText = document.getElementById("statusText");
 
-    let lyricOffset = 0;
     let lastActiveIdx = -1;
     let autoScroll = true;
-    let isProgrammaticScroll = false;
+    let programmaticScroll = false;
 
-    function updateOffsetLabel() {
-      const sign = lyricOffset >= 0 ? "+" : "";
-      offsetLabel.textContent = `Geser lirik: ${sign}${lyricOffset.toFixed(1)}s`;
-    }
-
-    function updateFollowBtn() {
+    const updateFollowBtn = () => {
       followBtn.textContent = autoScroll ? "Auto-scroll: ON" : "Ikuti Lagu";
-    }
-
-    function scrollLineToCenter(el) {
+    };
+    const scrollToActive = (el) => {
       if (!el) return;
-      const target = el.offsetTop - lyricsBox.clientHeight / 2 + el.clientHeight / 2;
-      isProgrammaticScroll = true;
-      lyricsBox.scrollTop = Math.max(0, target);
-      requestAnimationFrame(() => {
-        isProgrammaticScroll = false;
-      });
-    }
+      programmaticScroll = true;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => { programmaticScroll = false; }, 450);
+    };
 
-    slowerBtn.addEventListener("click", () => { lyricOffset -= 0.5; updateOffsetLabel(); });
-    fasterBtn.addEventListener("click", () => { lyricOffset += 0.5; updateOffsetLabel(); });
-    resetOffsetBtn.addEventListener("click", () => { lyricOffset = 0; updateOffsetLabel(); });
-    updateOffsetLabel();
-
-    const releaseAutoScroll = () => {
-      if (isProgrammaticScroll || !autoScroll) return;
+    const releaseFollow = () => {
+      if (programmaticScroll || !autoScroll) return;
       autoScroll = false;
       updateFollowBtn();
     };
-
-    lyricsBox.addEventListener("pointerdown", releaseAutoScroll, { passive: true });
-    lyricsBox.addEventListener("wheel", releaseAutoScroll, { passive: true });
-    lyricsBox.addEventListener("scroll", releaseAutoScroll, { passive: true });
+    window.addEventListener("wheel", releaseFollow, { passive: true });
+    window.addEventListener("touchstart", releaseFollow, { passive: true });
+    window.addEventListener("pointerdown", releaseFollow, { passive: true });
 
     followBtn.addEventListener("click", () => {
       autoScroll = true;
       updateFollowBtn();
-      scrollLineToCenter(lineEls[Math.max(0, lastActiveIdx)]);
+      scrollToActive(lineEls[Math.max(0, lastActiveIdx)]);
     });
 
     const lineEls = lyrics.map((item, idx) => {
@@ -295,15 +254,13 @@
       div.className = "line";
       div.textContent = item.text;
       div.addEventListener("click", () => {
-        audio.currentTime = Math.max(0, item.t - lyricOffset);
+        audio.currentTime = item.t;
         lastActiveIdx = idx;
-        lineEls.forEach((el, i) => el.classList.toggle("active", i === idx));
         autoScroll = true;
         updateFollowBtn();
-        scrollLineToCenter(div);
         audio.play().catch(() => {});
       });
-      lyricsBox.appendChild(div);
+      lyricsScreen.appendChild(div);
       return div;
     });
 
@@ -317,18 +274,11 @@
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
         audio.play().catch(() => {
-          statusText.textContent = "Gagal memutar — pastikan ela-aditya.mp3 ada di repo.";
+          statusText.textContent = "Gagal memutar — cek ./ela-aditya.mp3 di repo.";
         });
       } else {
         audio.pause();
       }
-    });
-
-    prevBtn.addEventListener("click", () => {
-      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
-    });
-    nextBtn.addEventListener("click", () => {
-      audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 10);
     });
 
     audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
@@ -337,22 +287,21 @@
     audio.addEventListener("timeupdate", () => {
       const cur = audio.currentTime || 0;
       const dur = audio.duration || 0;
-      const syncedCur = cur + lyricOffset;
       curTime.textContent = fmt(cur);
       durTime.textContent = fmt(dur);
       if (dur > 0) seek.value = (cur / dur) * 100;
 
       let activeIdx = 0;
       for (let i = 0; i < lyrics.length; i++) {
-        if (syncedCur >= lyrics[i].t) activeIdx = i;
+        if (cur >= lyrics[i].t) activeIdx = i;
       }
-
       if (activeIdx !== lastActiveIdx) {
         lastActiveIdx = activeIdx;
-        lineEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
-        if (autoScroll) {
-          scrollLineToCenter(lineEls[activeIdx]);
-        }
+        lineEls.forEach((el, i) => {
+          el.classList.toggle("active", i === activeIdx);
+          el.classList.toggle("passed", i < activeIdx);
+        });
+        if (autoScroll) scrollToActive(lineEls[activeIdx]);
       }
     });
 
