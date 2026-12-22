@@ -86,24 +86,16 @@
       padding: 28px 22px 260px;
     }
     .line {
-      padding: 14px 6px;
+      padding: 12px 6px;
       font-size: clamp(21px, 4.8vw, 32px);
       font-weight: 800;
-      line-height: 1.28;
+      line-height: 1.26;
       letter-spacing: -0.015em;
       color: var(--muted);
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
       cursor: pointer;
       overflow-wrap: anywhere;
       transition: color 0.22s ease;
-    }
-    .line .stamp {
-      display: inline-block;
-      margin-left: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #a8f0c2;
-      vertical-align: middle;
     }
     .line.passed { color: rgba(255, 255, 255, 0.78); }
     .line.active { color: #ffffff; }
@@ -136,7 +128,7 @@
       color: rgba(255, 255, 255, 0.72);
       font-variant-numeric: tabular-nums;
     }
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .controls { display: flex; align-items: center; gap: 10px; }
     .play-btn {
       width: 44px;
       height: 44px;
@@ -158,10 +150,6 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-    }
-    .mini-btn.accent {
-      background: var(--spotify);
-      color: #08120c;
     }
   </style>
 </head>
@@ -188,17 +176,13 @@
           <span>/</span>
           <span id="durTime">0:00</span>
         </div>
-        <div class="controls">
-          <button id="markBtn" class="mini-btn accent" type="button">Catat Waktu</button>
-          <button id="copyBtn" class="mini-btn" type="button">Salin Lirik</button>
-          <label class="mini-btn" style="cursor:pointer;">
-            MP3 lokal
-            <input id="fileInput" type="file" accept="audio/*" hidden />
-          </label>
-        </div>
+        <label class="mini-btn" style="cursor:pointer;">
+          MP3 lokal
+          <input id="fileInput" type="file" accept="audio/*" hidden />
+        </label>
       </div>
       <div class="row">
-        <span id="statusText">Audio: ./ela-aditya.mp3 • Baris #1 siap dicatat</span>
+        <span id="statusText">Audio: ./ela-aditya.mp3 • Tap baris lirik untuk lompat</span>
       </div>
     </div>
   </footer>
@@ -206,60 +190,76 @@
   <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
 
   <script>
-    const rawLines = [
-      "♪ Rumah paling nyaman",
-      "Pagi lewat siang, selimut masih jadi raja",
-      "Katanya mau gerak, tapi rebahan pilihan mutlak",
-      "Badan terasa capek setelah hari yang panjang",
-      "Di balik mager itu, ada tenangnya dunia",
-      "Handuk tersampir manis di ujung kursi",
-      "Sore pun datang, mandi masih nanti-nanti",
-      "Katamu, “Nanti saja lagi, capek sekali”",
-      "Aneh, dekatmu tetap bikin nyaman hati ini",
-      "Ela, suaramu melengking menembus ruang tamu",
-      "Kadang bikin kaget, kadang bikin tersipu",
-      "Namun di situlah aku tahu kamu utuh apa adanya",
-      "Dari capek, mager, jarang mandi",
-      "Sampai nada tinggi yang selalu seru",
-      "Kamu tetap rumah paling nyaman untukku",
-      "Di sela lelah yang datang tanpa permisi",
-      "Matamu berbinar saat berburu di sudut toko",
-      "Preloved dan thrifting, harta karun kecil ditemukan",
-      "Yang pas di hati, senyummu pun kembali",
-      "Itu bukti masih ada ruang untuk menikmati",
-      "Hal sederhana yang kita temui hari ini",
-      "Biarlah dunia sibuk mengejar sempurna",
-      "Kita punya cara sendiri merayakan cinta",
-      "Tak harus wangi sepanjang waktu tuk merasa berharga",
-      "Cukup jujur, cukup tawa, cukup kita berdua",
-      "Ela, suaramu melengking menembus ruang tamu",
-      "Kadang bikin kaget, kadang bikin tersipu",
-      "Namun di situlah aku tahu kamu utuh apa adanya",
-      "Dari capek, mager, jarang mandi",
-      "Sampai nada tinggi yang selalu seru",
-      "Kamu tetap rumah paling nyaman untukku",
-      "Mungkin di mata orang lain cuma kebiasaan biasa",
-      "Bagiku itu jejak langkah kita yang nyata",
-      "Saat lelahmu datang, perjalanan terasa berat",
-      "Suaramu, hobi thriftingmu, caramu",
-      "Jadi pengikat di setiap hari yang padat",
-      "Ela, suaramu melengking menembus ruang tamu",
-      "Kadang bikin kaget, kadang bikin tersipu",
-      "Namun di situlah aku tahu kamu utuh apa adanya",
-      "Dari capek, mager, jarang mandi",
-      "Sampai nada tinggi yang selalu seru",
-      "Kamu tetap rumah paling nyaman untukku",
-      "Ayo mandi kalau sempat, atau rebahan lagi sebentar",
-      "Apa pun capekmu, harimu, suaramu, dan caramu",
-      "Aku tetap di sini mencintaimu dengan sabar",
-      "Karena bersamamu, yang sederhana",
-      "Selalu terasa besar"
+    const lyrics = [
+      { t: 11.73, text: "Rumah paling nyaman" },
+      { t: 16.63, text: "Pagi lewat siang, selimut masih jadi raja" },
+      { t: 22.83, text: "Katanya mau gerak," },
+      { t: 24.83, text: "tapi rebahan pilihan mutlak" },
+      { t: 29.67, text: "Badan terasa capek" },
+      { t: 31.67, text: "setelah hari yang panjang" },
+      { t: 36.10, text: "Di balik mager itu, ada tenangnya dunia" },
+      { t: 43.53, text: "Handuk tersampir manis di ujung kursi" },
+      { t: 46.93, text: "Sore pun datang, mandi masih nanti-nanti" },
+      { t: 50.23, text: "Katamu, “Nanti saja lagi, capek sekali”" },
+      { t: 54.13, text: "Aneh, dekatmu tetap bikin nyaman hati ini" },
+      { t: 57.73, text: "Ela, Suaramu melengking" },
+      { t: 59.87, text: "menembus ruang tamu" },
+      { t: 62.27, text: "Kadang bikin kaget, kadang bikin tersipu" },
+      { t: 65.27, text: "Namun di situlah aku tahu" },
+      { t: 68.10, text: "kamu utuh apa adanya" },
+      { t: 71.03, text: "Dari capek, mager, jarang mandi" },
+      { t: 73.97, text: "Sampai nada tinggi yang selalu seru" },
+      { t: 77.87, text: "Kamu tetap rumah" },
+      { t: 79.77, text: "paling nyaman untukku" },
+      { t: 84.97, text: "Di sela lelah yang datang tanpa permisi" },
+      { t: 88.43, text: "Matamu berbinar saat" },
+      { t: 90.13, text: "berburu di sudut toko" },
+      { t: 92.03, text: "Preloved dan thrifting," },
+      { t: 93.83, text: "harta karun kecil ditemukan" },
+      { t: 96.17, text: "Yang pas di hati, senyummu pun kembali" },
+      { t: 98.77, text: "Itu bukti masih ada" },
+      { t: 100.33, text: "ruang untuk menikmati" },
+      { t: 102.33, text: "Hal sederhana yang kita temui hari ini" },
+      { t: 105.63, text: "Biarlah dunia sibuk mengejar sempurna" },
+      { t: 109.03, text: "Kita punya cara sendiri merayakan cinta" },
+      { t: 112.47, text: "Tak harus wangi sepanjang" },
+      { t: 114.47, text: "waktu tuk merasa berharga" },
+      { t: 116.77, text: "Cukup jujur, cukup tawa," },
+      { t: 118.60, text: "cukup kita berdua" },
+      { t: 123.03, text: "Ela, suaramu melengking" },
+      { t: 125.10, text: "menembus ruang tamu" },
+      { t: 127.53, text: "Kadang bikin kaget, kadang bikin tersipu" },
+      { t: 130.53, text: "Namun di situlah aku tahu" },
+      { t: 133.37, text: "kamu utuh apa adanya" },
+      { t: 136.30, text: "Dari capek, mager, jarang mandi" },
+      { t: 139.27, text: "Sampai nada tinggi yang selalu seru" },
+      { t: 143.17, text: "Kamu tetap rumah" },
+      { t: 145.10, text: "paling nyaman untukku" },
+      { t: 150.30, text: "Mungkin di mata orang" },
+      { t: 152.17, text: "lain cuma kebiasaan biasa" },
+      { t: 154.63, text: "Bagiku itu jejak langkah kita yang nyata" },
+      { t: 157.77, text: "Saat lelahmu datang," },
+      { t: 159.53, text: "perjalanan terasa berat" },
+      { t: 161.60, text: "Suaramu, hobi thriftingmu, caramu" },
+      { t: 167.53, text: "Jadi pengikat di setiap hari yang padat" },
+      { t: 174.67, text: "Ela, suaramu melengking" },
+      { t: 176.73, text: "menembus ruang tamu" },
+      { t: 179.13, text: "Kadang bikin kaget, kadang bikin tersipu" },
+      { t: 182.13, text: "Namun di situlah aku tahu" },
+      { t: 184.97, text: "kamu utuh apa adanya" },
+      { t: 187.93, text: "Dari capek, mager, jarang mandi" },
+      { t: 190.90, text: "Sampai nada tinggi yang selalu seru" },
+      { t: 194.77, text: "Kamu tetap rumah" },
+      { t: 196.70, text: "paling nyaman untukku" },
+      { t: 201.13, text: "Ayo mandi kalau sempat," },
+      { t: 203.20, text: "atau rebahan lagi sebentar" },
+      { t: 205.47, text: "Apa pun capekmu, harimu," },
+      { t: 207.30, text: "suaramu, dan caramu" },
+      { t: 208.93, text: "Aku tetap di sini" },
+      { t: 210.53, text: "mencintaimu dengan sabar" },
+      { t: 215.03, text: "Karena bersamamu, yang sederhana" },
+      { t: 221.30, text: "Selalu terasa besar" }
     ];
-
-    const lyrics = rawLines.map((text, idx) => ({
-      t: idx === 0 ? 0 : Number((4 + idx * 6.5).toFixed(1)),
-      text
-    }));
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
@@ -268,13 +268,10 @@
     const durTime = document.getElementById("durTime");
     const lyricsScreen = document.getElementById("lyricsScreen");
     const followBtn = document.getElementById("followBtn");
-    const markBtn = document.getElementById("markBtn");
-    const copyBtn = document.getElementById("copyBtn");
     const fileInput = document.getElementById("fileInput");
     const statusText = document.getElementById("statusText");
 
     let lastActiveIdx = -1;
-    let markIdx = 0;
     let autoScroll = true;
     let programmaticScroll = false;
 
@@ -306,20 +303,12 @@
     const lineEls = lyrics.map((item, idx) => {
       const div = document.createElement("div");
       div.className = "line";
-      const textSpan = document.createElement("span");
-      textSpan.textContent = item.text;
-      const stampSpan = document.createElement("span");
-      stampSpan.className = "stamp";
-      stampSpan.textContent = `${item.t}s`;
-      div.append(textSpan, stampSpan);
-
+      div.textContent = item.text;
       div.addEventListener("click", () => {
-        markIdx = idx;
         audio.currentTime = item.t;
         lastActiveIdx = idx;
         autoScroll = true;
         updateFollowBtn();
-        statusText.textContent = `Baris #${idx + 1} siap dicatat`;
         audio.play().catch(() => {});
       });
       lyricsScreen.appendChild(div);
@@ -332,30 +321,6 @@
       const s = String(Math.floor(sec % 60)).padStart(2, "0");
       return `${m}:${s}`;
     };
-
-    markBtn.addEventListener("click", () => {
-      const t = Number((audio.currentTime || 0).toFixed(1));
-      lyrics[markIdx].t = t;
-      lineEls[markIdx].querySelector(".stamp").textContent = `${t}s`;
-      lastActiveIdx = markIdx;
-      lineEls.forEach((el, i) => {
-        el.classList.toggle("active", i === markIdx);
-        el.classList.toggle("passed", i < markIdx);
-      });
-      scrollToActive(lineEls[markIdx]);
-      statusText.textContent = `Tercatat #${markIdx + 1} = ${t}s`;
-      markIdx = Math.min(lyrics.length - 1, markIdx + 1);
-    });
-
-    copyBtn.addEventListener("click", async () => {
-      const payload = `const lyrics = ${JSON.stringify(lyrics, null, 2)};`;
-      try {
-        await navigator.clipboard.writeText(payload);
-        statusText.textContent = "Array lirik tersalin — paste ke index.html lalu commit.";
-      } catch {
-        statusText.textContent = "Clipboard diblokir browser — cek detik di tiap baris.";
-      }
-    });
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
@@ -403,7 +368,6 @@
       audio.src = URL.createObjectURL(file);
       statusText.textContent = `Audio lokal: ${file.name}`;
       lastActiveIdx = -1;
-      markIdx = 0;
       autoScroll = true;
       updateFollowBtn();
       audio.play().catch(() => {});
