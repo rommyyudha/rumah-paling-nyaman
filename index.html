@@ -6,177 +6,322 @@
   <title>Rumah Paling Nyaman — Untuk Ela Rukmana</title>
   <style>
     :root {
-      --bg: #0e0c12;
-      --card: rgba(255, 255, 255, 0.06);
-      --text: #f8f5fc;
-      --muted: #b6aec4;
-      --accent: #f3b6c6;
-      --accent-2: #b9a4ff;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #121212;
+      --surface: #181818;
+      --surface-2: #242424;
+      --text: #ffffff;
+      --muted: #b3b3b3;
+      --spotify: #1db954;
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background:
-        radial-gradient(circle at 18% 12%, rgba(243, 182, 198, 0.2), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(185, 164, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 50% -10%, rgba(29, 185, 84, 0.28), transparent 45%),
+        radial-gradient(circle at 10% 30%, rgba(120, 48, 72, 0.32), transparent 42%),
         var(--bg);
       color: var(--text);
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
-    .app {
+    .player {
       width: 100%;
-      max-width: 560px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 24px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      color: var(--accent);
-      border: 1px solid rgba(243, 182, 198, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    h1 { margin: 0 0 4px; font-size: 25px; letter-spacing: -0.01em; }
-    .subtitle { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-    .controls {
+      max-width: 440px;
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
-    button {
-      border: 0;
-      border-radius: 999px;
-      padding: 10px 18px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      background: var(--accent);
-      color: #19131c;
-    }
-    button.secondary {
-      background: rgba(255, 255, 255, 0.1);
+    .sync-btn {
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .time {
-      font-variant-numeric: tabular-nums;
-      font-size: 13px;
+    .cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      background:
+        linear-gradient(145deg, #2b1a23 0%, #4b2333 48%, #163024 100%);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::before {
+      content: "♪";
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      font-size: 46px;
+      color: rgba(255, 255, 255, 0.16);
+    }
+    .cover-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a8f0c2;
+      margin-bottom: 6px;
+    }
+    .cover-title {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0 0 6px;
+    }
+    .cover-sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      margin: 0;
+    }
+    .track-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .track-info h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .track-info p {
+      margin: 0;
+      font-size: 14px;
       color: var(--muted);
-      margin-left: auto;
+    }
+    .heart {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: transparent;
+      border: 0;
+      color: var(--spotify);
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     input[type="range"] {
       width: 100%;
-      accent-color: var(--accent);
-      margin: 4px 0 16px;
-    }
-    .lyrics {
-      height: 330px;
-      overflow-y: auto;
-      padding: 110px 14px;
-      border-radius: 18px;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border);
-      position: relative;
-    }
-    .line {
-      padding: 10px 12px;
-      border-radius: 12px;
-      color: rgba(248, 245, 252, 0.42);
-      font-size: 17px;
-      line-height: 1.5;
+      height: 4px;
+      accent-color: var(--spotify);
       cursor: pointer;
-      transition: transform 0.28s ease, color 0.28s ease, background 0.28s ease;
     }
-    .line.passed { color: rgba(248, 245, 252, 0.62); }
-    .line.active {
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 0;
       color: var(--text);
-      background: linear-gradient(90deg, rgba(243, 182, 198, 0.2), rgba(185, 164, 255, 0.14));
-      font-weight: 700;
-      font-size: 19px;
-      transform: scale(1.02);
+      font-size: 22px;
+      cursor: pointer;
+      opacity: 0.88;
     }
-    .meta-row {
-      margin-top: 14px;
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 0;
+      background: #ffffff;
+      color: #000000;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    .lyrics-card {
+      background: linear-gradient(180deg, #5e2739 0%, #3a1824 100%);
+      border-radius: 16px;
+      padding: 18px 16px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .lyrics-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .lyrics-head span {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .lyrics-box {
+      height: 280px;
+      overflow-y: auto;
+      padding: 90px 4px;
+      scroll-behavior: smooth;
+    }
+    .line {
+      padding: 9px 6px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+    .line.passed { color: rgba(255, 255, 255, 0.7); }
+    .line.active {
+      color: #ffffff;
+      font-size: 21px;
+      transform: scale(1.015);
+    }
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
       color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .sync-panel {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid var(--border);
       display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
     }
     .sync-panel.open { display: block; }
+    .sync-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-actions button {
+      background: var(--spotify);
+      color: #000;
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .sync-actions button.sec {
+      background: var(--surface-2);
+      color: var(--text);
+    }
     .sync-panel pre {
-      margin: 10px 0 0;
-      max-height: 150px;
+      margin: 8px 0 0;
+      max-height: 140px;
       overflow: auto;
+      background: #0d0d0d;
+      padding: 8px;
+      border-radius: 8px;
       font-size: 11px;
-      color: #e6dff5;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 10px;
-      border-radius: 10px;
+      color: #d8d8d8;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <span class="badge">Untuk istriku tersayang, Ela Rukmana</span>
-    <h1>Rumah Paling Nyaman</h1>
-    <p class="subtitle">Buka pakai earphone ya, Sayang. Klik baris lirik mana saja buat lompat ke bagian itu.</p>
-
-    <div class="controls">
-      <button id="playBtn" type="button">Putar</button>
-      <button id="toggleSyncBtn" class="secondary" type="button">Kalibrasi Lirik</button>
-      <span class="time" id="timeLabel">00:00 / 00:00</span>
+  <main class="player">
+    <div class="topbar">
+      <span>Memutar Spesial • Untuk Istriku</span>
+      <button id="toggleSyncBtn" class="sync-btn" type="button">Sync</button>
     </div>
-    <input id="seek" type="range" min="0" max="1000" value="0" step="1" />
 
-    <div class="lyrics" id="lyricsBox"></div>
+    <section class="cover">
+      <div class="cover-tag">Edisi Khusus</div>
+      <div class="cover-title">Rumah<br />Paling Nyaman</div>
+      <p class="cover-sub">Untuk istriku tersayang, Ela Rukmana</p>
+    </section>
 
-    <div class="meta-row">
-      <span id="statusText">Audio: ./ela-aditya.mp3</span>
-      <label>
-        Uji MP3 lokal:
-        <input id="fileInput" type="file" accept="audio/*" style="max-width:170px;" />
-      </label>
-    </div>
+    <section class="track-info">
+      <div>
+        <h1>Rumah Paling Nyaman</h1>
+        <p>Untuk istriku tersayang, Ela Rukmana</p>
+      </div>
+      <button class="heart" type="button" title="Favorit">♥</button>
+    </section>
+
+    <section class="progress-wrap">
+      <input id="seek" type="range" min="0" max="1000" value="0" step="1" />
+      <div class="time-row">
+        <span id="curTime">0:00</span>
+        <span id="durTime">0:00</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="prevBtn" class="icon-btn" type="button" title="Mundur 10 detik">⏮</button>
+      <button id="playBtn" class="play-btn" type="button" title="Putar / Jeda">▶</button>
+      <button id="nextBtn" class="icon-btn" type="button" title="Maju 10 detik">⏭</button>
+    </section>
 
     <section class="sync-panel" id="syncPanel">
-      <div class="controls" style="margin-bottom:8px;">
+      <div class="sync-actions">
         <button id="tapTimeBtn" type="button">Catat Waktu Baris Ini</button>
-        <button id="copyJsonBtn" class="secondary" type="button">Salin Array Lirik</button>
+        <button id="copyJsonBtn" class="sec" type="button">Salin Array Lirik</button>
       </div>
-      <div id="syncInfo" style="font-size:12px;color:var(--muted);">Baris aktif: #1</div>
+      <div id="syncInfo" style="color:var(--muted);">Baris aktif: #1</div>
       <pre id="syncOutput"></pre>
     </section>
+
+    <section class="lyrics-card">
+      <div class="lyrics-head">
+        <div>Lirik</div>
+        <span>Tap baris untuk lompat</span>
+      </div>
+      <div class="lyrics-box" id="lyricsBox"></div>
+    </section>
+
+    <div class="footer-note">
+      <span id="statusText">Sumber: ./ela-aditya.mp3</span>
+      <label>
+        Uji MP3:
+        <input id="fileInput" type="file" accept="audio/*" style="max-width:150px;" />
+      </label>
+    </div>
 
     <audio id="audio" src="./ela-aditya.mp3" preload="auto"></audio>
   </main>
 
   <script>
-    // Sesuaikan detik (t) bila ingin pas 100% dengan rekaman final
     const lyrics = [
       { t: 0, text: "♪ Intro akustik..." },
       { t: 13, text: "Rumah paling nyaman" },
@@ -194,8 +339,11 @@
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
     const seek = document.getElementById("seek");
-    const timeLabel = document.getElementById("timeLabel");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
     const lyricsBox = document.getElementById("lyricsBox");
     const statusText = document.getElementById("statusText");
     const fileInput = document.getElementById("fileInput");
@@ -226,8 +374,8 @@
     });
 
     const fmt = (sec) => {
-      if (!Number.isFinite(sec)) return "00:00";
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
       const s = String(Math.floor(sec % 60)).padStart(2, "0");
       return `${m}:${s}`;
     };
@@ -252,11 +400,11 @@
     function tick() {
       const cur = audio.currentTime || 0;
       const dur = audio.duration || 0;
-      timeLabel.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+      curTime.textContent = fmt(cur);
+      durTime.textContent = fmt(dur);
       if (!isSeeking && dur > 0) {
         seek.value = String(Math.round((cur / dur) * 1000));
       }
-
       let nextIdx = 0;
       for (let i = 0; i < lyrics.length; i++) {
         if (cur >= lyrics[i].t) nextIdx = i;
@@ -271,58 +419,21 @@
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
         audio.play().catch(() => {
-          statusText.textContent = "Audio belum ketemu — pastikan ela-aditya.mp3 ada di repo.";
+          statusText.textContent = "Pastikan ela-aditya.mp3 ada di root repo.";
         });
       } else {
         audio.pause();
       }
     });
+    prevBtn.addEventListener("click", () => (audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10)));
+    nextBtn.addEventListener("click", () => (audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 10)));
 
-    audio.addEventListener("play", () => (playBtn.textContent = "Jeda"));
-    audio.addEventListener("pause", () => (playBtn.textContent = "Putar"));
+    audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
+    audio.addEventListener("pause", () => (playBtn.textContent = "▶"));
     audio.addEventListener("error", () => {
-      statusText.textContent = "Gagal memuat ./ela-aditya.mp3 (cek nama file di GitHub).";
+      statusText.textContent = "Gagal memuat ./ela-aditya.mp3";
     });
 
     seek.addEventListener("pointerdown", () => (isSeeking = true));
     seek.addEventListener("pointerup", () => (isSeeking = false));
-    seek.addEventListener("input", () => {
-      if (audio.duration) {
-        audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
-      }
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      audio.src = URL.createObjectURL(file);
-      statusText.textContent = `Audio lokal: ${file.name}`;
-      lastScrolledIdx = -1;
-      audio.play().catch(() => {});
-    });
-
-    toggleSyncBtn.addEventListener("click", () => {
-      syncPanel.classList.toggle("open");
-      renderSyncOutput();
-    });
-
-    tapTimeBtn.addEventListener("click", () => {
-      lyrics[activeIdx].t = Number((audio.currentTime || 0).toFixed(1));
-      renderSyncOutput();
-    });
-
-    copyJsonBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(JSON.stringify(lyrics, null, 2));
-        copyJsonBtn.textContent = "Tersalin!";
-        setTimeout(() => (copyJsonBtn.textContent = "Salin Array Lirik"), 1500);
-      } catch {
-        statusText.textContent = "Salin manual dari kotak di bawah.";
-      }
-    });
-
-    updateLyricsUI(true);
-    requestAnimationFrame(tick);
-  </script>
-</body>
-</html>
+    seek.addEventListener("input", () =>
