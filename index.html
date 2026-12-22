@@ -8,18 +8,18 @@
     :root {
       --bg: #170d14;
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.58);
+      --muted: rgba(255, 255, 255, 0.56);
       --spotify: #1db954;
       --dock: rgba(18, 14, 18, 0.92);
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      min-height: 100dvh;
+      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      overflow-x: hidden;
+      overflow: hidden;
     }
     .wallpaper {
       position: fixed;
@@ -29,26 +29,22 @@
         linear-gradient(
           180deg,
           rgba(16, 10, 15, 0.62) 0%,
-          rgba(23, 13, 20, 0.68) 55%,
-          rgba(14, 10, 14, 0.88) 100%
+          rgba(23, 13, 20, 0.72) 55%,
+          rgba(14, 10, 14, 0.92) 100%
         ),
         url("./13303.jpg") center 85% / cover no-repeat;
       filter: blur(1px) saturate(1.05);
       pointer-events: none;
     }
     .header {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 20;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 18px;
-      background: linear-gradient(180deg, rgba(23, 13, 20, 0.94), rgba(23, 13, 20, 0));
-      backdrop-filter: blur(8px);
+      padding: 16px 20px;
+      background: linear-gradient(180deg, rgba(23, 13, 20, 0.92), rgba(23, 13, 20, 0));
     }
-    .title-wrap { min-width: 0; }
     .kicker {
       font-size: 11px;
       font-weight: 700;
@@ -60,34 +56,47 @@
       text-overflow: ellipsis;
     }
     .song-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .lyrics-screen {
+    .stage {
       position: relative;
       z-index: 10;
-      width: 100%;
-      max-width: 720px;
+      height: 100dvh;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 28px 22px 260px;
+      padding: 76px 24px 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
     }
-    .line {
-      padding: 12px 6px;
-      font-size: clamp(21px, 4.8vw, 32px);
-      font-weight: 800;
-      line-height: 1.26;
-      letter-spacing: -0.015em;
+    .prev-line,
+    .next-line {
+      font-size: clamp(15px, 3vw, 20px);
+      font-weight: 600;
+      line-height: 1.35;
       color: var(--muted);
-      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+      max-width: 92%;
       cursor: pointer;
-      overflow-wrap: anywhere;
-      transition: color 0.22s ease;
+      transition: opacity 0.25s ease;
     }
-    .line.passed { color: rgba(255, 255, 255, 0.78); }
-    .line.active { color: #ffffff; }
+    .active-line {
+      font-size: clamp(26px, 6.2vw, 44px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+      max-width: 98%;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
     .dock {
       position: fixed;
       left: 0;
@@ -136,13 +145,15 @@
   <div class="wallpaper" aria-hidden="true"></div>
 
   <header class="header">
-    <div class="title-wrap">
-      <div class="kicker">Untuk istriku tersayang, Ela Rukmana</div>
-      <div class="song-title">Rumah Paling Nyaman</div>
-    </div>
+    <div class="kicker">Untuk istriku tersayang, Ela Rukmana</div>
+    <div class="song-title">Rumah Paling Nyaman</div>
   </header>
 
-  <main class="lyrics-screen" id="lyricsScreen"></main>
+  <main class="stage" aria-live="polite">
+    <div class="prev-line" id="prevLine" title="Tap untuk ke baris sebelumnya"></div>
+    <div class="active-line" id="activeLine"></div>
+    <div class="next-line" id="nextLine" title="Tap untuk ke baris berikutnya"></div>
+  </main>
 
   <footer class="dock">
     <div class="dock-inner">
@@ -154,7 +165,7 @@
           <span>/</span>
           <span id="durTime">0:00</span>
         </div>
-        <span id="statusText">Audio: ./ela-aditya.mp3 • Tap baris lirik untuk lompat</span>
+        <span id="statusText">Audio: ./ela-aditya.mp3 • Lirik jalan otomatis</span>
       </div>
     </div>
   </footer>
@@ -238,40 +249,32 @@
     const seek = document.getElementById("seek");
     const curTime = document.getElementById("curTime");
     const durTime = document.getElementById("durTime");
-    const lyricsScreen = document.getElementById("lyricsScreen");
+    const prevLine = document.getElementById("prevLine");
+    const activeLine = document.getElementById("activeLine");
+    const nextLine = document.getElementById("nextLine");
     const statusText = document.getElementById("statusText");
 
-    let lastActiveIdx = -1;
-    let autoScroll = true;
-    let programmaticScroll = false;
+    let currentIdx = 0;
 
-    const scrollToActive = (el) => {
-      if (!el) return;
-      programmaticScroll = true;
-      el.scrollIntoView({ block: "center", behavior: "smooth" });
-      setTimeout(() => { programmaticScroll = false; }, 450);
-    };
+    function renderStage(idx) {
+      currentIdx = Math.max(0, Math.min(lyrics.length - 1, idx));
+      prevLine.textContent = currentIdx > 0 ? lyrics[currentIdx - 1].text : "♪ Intro akustik...";
+      activeLine.textContent = lyrics[currentIdx].text;
+      nextLine.textContent = currentIdx < lyrics.length - 1 ? lyrics[currentIdx + 1].text : "♥";
+    }
 
-    const releaseFollow = () => {
-      if (programmaticScroll) return;
-      autoScroll = false;
-    };
-    window.addEventListener("wheel", releaseFollow, { passive: true });
-    window.addEventListener("touchstart", releaseFollow, { passive: true });
-    window.addEventListener("pointerdown", releaseFollow, { passive: true });
+    prevLine.addEventListener("click", () => {
+      if (currentIdx <= 0) return;
+      renderStage(currentIdx - 1);
+      audio.currentTime = lyrics[currentIdx].t;
+      audio.play().catch(() => {});
+    });
 
-    const lineEls = lyrics.map((item, idx) => {
-      const div = document.createElement("div");
-      div.className = "line";
-      div.textContent = item.text;
-      div.addEventListener("click", () => {
-        audio.currentTime = item.t;
-        lastActiveIdx = idx;
-        autoScroll = true;
-        audio.play().catch(() => {});
-      });
-      lyricsScreen.appendChild(div);
-      return div;
+    nextLine.addEventListener("click", () => {
+      if (currentIdx >= lyrics.length - 1) return;
+      renderStage(currentIdx + 1);
+      audio.currentTime = lyrics[currentIdx].t;
+      audio.play().catch(() => {});
     });
 
     const fmt = (sec) => {
@@ -283,4 +286,38 @@
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
-        audio.play().catch
+        audio.play().catch(() => {
+          statusText.textContent = "Gagal memutar — cek ./ela-aditya.mp3 di repo.";
+        });
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
+    audio.addEventListener("pause", () => (playBtn.textContent = "▶"));
+
+    audio.addEventListener("timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      curTime.textContent = fmt(cur);
+      durTime.textContent = fmt(dur);
+      if (dur > 0) seek.value = (cur / dur) * 100;
+
+      let idx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        if (cur >= lyrics[i].t) idx = i;
+      }
+      if (idx !== currentIdx) renderStage(idx);
+    });
+
+    seek.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      }
+    });
+
+    renderStage(0);
+  </script>
+</body>
+</html>
