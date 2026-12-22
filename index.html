@@ -66,17 +66,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .follow-btn {
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
     .lyrics-screen {
       position: relative;
       z-index: 10;
@@ -141,16 +130,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .mini-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 0;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -161,7 +140,6 @@
       <div class="kicker">Untuk istriku tersayang, Ela Rukmana</div>
       <div class="song-title">Rumah Paling Nyaman</div>
     </div>
-    <button id="followBtn" class="follow-btn" type="button">Auto-scroll: ON</button>
   </header>
 
   <main class="lyrics-screen" id="lyricsScreen"></main>
@@ -176,12 +154,6 @@
           <span>/</span>
           <span id="durTime">0:00</span>
         </div>
-        <label class="mini-btn" style="cursor:pointer;">
-          MP3 lokal
-          <input id="fileInput" type="file" accept="audio/*" hidden />
-        </label>
-      </div>
-      <div class="row">
         <span id="statusText">Audio: ./ela-aditya.mp3 • Tap baris lirik untuk lompat</span>
       </div>
     </div>
@@ -267,17 +239,12 @@
     const curTime = document.getElementById("curTime");
     const durTime = document.getElementById("durTime");
     const lyricsScreen = document.getElementById("lyricsScreen");
-    const followBtn = document.getElementById("followBtn");
-    const fileInput = document.getElementById("fileInput");
     const statusText = document.getElementById("statusText");
 
     let lastActiveIdx = -1;
     let autoScroll = true;
     let programmaticScroll = false;
 
-    const updateFollowBtn = () => {
-      followBtn.textContent = autoScroll ? "Auto-scroll: ON" : "Ikuti Lagu";
-    };
     const scrollToActive = (el) => {
       if (!el) return;
       programmaticScroll = true;
@@ -286,19 +253,12 @@
     };
 
     const releaseFollow = () => {
-      if (programmaticScroll || !autoScroll) return;
+      if (programmaticScroll) return;
       autoScroll = false;
-      updateFollowBtn();
     };
     window.addEventListener("wheel", releaseFollow, { passive: true });
     window.addEventListener("touchstart", releaseFollow, { passive: true });
     window.addEventListener("pointerdown", releaseFollow, { passive: true });
-
-    followBtn.addEventListener("click", () => {
-      autoScroll = true;
-      updateFollowBtn();
-      scrollToActive(lineEls[Math.max(0, lastActiveIdx)]);
-    });
 
     const lineEls = lyrics.map((item, idx) => {
       const div = document.createElement("div");
@@ -308,7 +268,6 @@
         audio.currentTime = item.t;
         lastActiveIdx = idx;
         autoScroll = true;
-        updateFollowBtn();
         audio.play().catch(() => {});
       });
       lyricsScreen.appendChild(div);
@@ -360,17 +319,6 @@
       if (audio.duration) {
         audio.currentTime = (Number(seek.value) / 100) * audio.duration;
       }
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      audio.src = URL.createObjectURL(file);
-      statusText.textContent = `Audio lokal: ${file.name}`;
-      lastActiveIdx = -1;
-      autoScroll = true;
-      updateFollowBtn();
-      audio.play().catch(() => {});
     });
   </script>
 </body>
