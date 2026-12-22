@@ -112,6 +112,7 @@
       background: linear-gradient(180deg, #5e2739, #3a1824);
       border-radius: 16px;
       padding: 16px;
+      overflow: hidden;
     }
     .lyrics-head {
       display: flex;
@@ -122,11 +123,11 @@
       margin-bottom: 10px;
     }
     .follow-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
       border: 0;
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -134,21 +135,25 @@
     .lyrics-box {
       height: 280px;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 16px 6px 40px;
+      padding: 12px 10px 48px;
+      overscroll-behavior: contain;
     }
     .line {
-      padding: 10px 6px;
+      padding: 10px 8px;
       font-size: 17px;
       font-weight: 700;
+      line-height: 1.4;
       color: rgba(255, 255, 255, 0.45);
       cursor: pointer;
-      transition: color 0.25s ease, transform 0.25s ease;
+      overflow-wrap: anywhere;
+      transition: color 0.2s ease;
     }
     .line.active {
       color: #ffffff;
-      font-size: 20px;
-      transform: scale(1.02);
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
     }
     .footer-note {
       display: flex;
@@ -205,4 +210,168 @@
       </label>
     </div>
 
-    <audio id="audio" src="./ela-aditya.mp3
+    <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
+  </main>
+
+  <script>
+    const lyrics = [
+      { t: 0, text: "♪ Intro akustik..." },
+      { t: 9.5, text: "Rumah paling nyaman" },
+      { t: 16.5, text: "Pagi lewat siang, selimut masih jadi raja" },
+      { t: 24, text: "Katanya mau gerak, tapi rebahan pilihan mutlak" },
+      { t: 31.5, text: "Badan terasa capek setelah hari yang panjang" },
+      { t: 39, text: "Di balik mager itu, ada tenangnya dunia" },
+      { t: 47.5, text: "Handuk tersampir manis di ujung kursi" },
+      { t: 55.5, text: "Sore pun datang, mandi masih nanti-nanti" },
+      { t: 64, text: "Ela Rukmana, suaramu menembus ruang tamu" },
+      { t: 72.5, text: "Kadang bikin kaget, kadang bikin tersipu" },
+      { t: 80.5, text: "Namun di situlah aku tahu kamu utuh apa adanya" },
+      { t: 89, text: "Kamu tetap rumah paling nyaman untukku" }
+    ];
+
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("playBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const seek = document.getElementById("seek");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const lyricsBox = document.getElementById("lyricsBox");
+    const statusText = document.getElementById("statusText");
+    const fileInput = document.getElementById("fileInput");
+    const offsetLabel = document.getElementById("offsetLabel");
+    const slowerBtn = document.getElementById("slowerBtn");
+    const fasterBtn = document.getElementById("fasterBtn");
+    const resetOffsetBtn = document.getElementById("resetOffsetBtn");
+    const followBtn = document.getElementById("followBtn");
+
+    let lyricOffset = 0;
+    let lastActiveIdx = -1;
+    let autoScroll = true;
+    let isProgrammaticScroll = false;
+
+    function updateOffsetLabel() {
+      const sign = lyricOffset >= 0 ? "+" : "";
+      offsetLabel.textContent = `Geser lirik: ${sign}${lyricOffset.toFixed(1)}s`;
+    }
+
+    function updateFollowBtn() {
+      followBtn.textContent = autoScroll ? "Auto-scroll: ON" : "Ikuti Lagu";
+    }
+
+    function scrollLineToCenter(el) {
+      if (!el) return;
+      const target = el.offsetTop - lyricsBox.clientHeight / 2 + el.clientHeight / 2;
+      isProgrammaticScroll = true;
+      lyricsBox.scrollTop = Math.max(0, target);
+      requestAnimationFrame(() => {
+        isProgrammaticScroll = false;
+      });
+    }
+
+    slowerBtn.addEventListener("click", () => { lyricOffset -= 0.5; updateOffsetLabel(); });
+    fasterBtn.addEventListener("click", () => { lyricOffset += 0.5; updateOffsetLabel(); });
+    resetOffsetBtn.addEventListener("click", () => { lyricOffset = 0; updateOffsetLabel(); });
+    updateOffsetLabel();
+
+    const releaseAutoScroll = () => {
+      if (isProgrammaticScroll || !autoScroll) return;
+      autoScroll = false;
+      updateFollowBtn();
+    };
+
+    lyricsBox.addEventListener("pointerdown", releaseAutoScroll, { passive: true });
+    lyricsBox.addEventListener("wheel", releaseAutoScroll, { passive: true });
+    lyricsBox.addEventListener("scroll", releaseAutoScroll, { passive: true });
+
+    followBtn.addEventListener("click", () => {
+      autoScroll = true;
+      updateFollowBtn();
+      scrollLineToCenter(lineEls[Math.max(0, lastActiveIdx)]);
+    });
+
+    const lineEls = lyrics.map((item, idx) => {
+      const div = document.createElement("div");
+      div.className = "line";
+      div.textContent = item.text;
+      div.addEventListener("click", () => {
+        audio.currentTime = Math.max(0, item.t - lyricOffset);
+        lastActiveIdx = idx;
+        lineEls.forEach((el, i) => el.classList.toggle("active", i === idx));
+        autoScroll = true;
+        updateFollowBtn();
+        scrollLineToCenter(div);
+        audio.play().catch(() => {});
+      });
+      lyricsBox.appendChild(div);
+      return div;
+    });
+
+    const fmt = (sec) => {
+      if (!Number.isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = String(Math.floor(sec % 60)).padStart(2, "0");
+      return `${m}:${s}`;
+    };
+
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().catch(() => {
+          statusText.textContent = "Gagal memutar — pastikan ela-aditya.mp3 ada di repo.";
+        });
+      } else {
+        audio.pause();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      audio.currentTime = Math.max(0, (audio.currentTime || 0) - 10);
+    });
+    nextBtn.addEventListener("click", () => {
+      audio.currentTime = Math.min(audio.duration || 0, (audio.currentTime || 0) + 10);
+    });
+
+    audio.addEventListener("play", () => (playBtn.textContent = "❚❚"));
+    audio.addEventListener("pause", () => (playBtn.textContent = "▶"));
+
+    audio.addEventListener("timeupdate", () => {
+      const cur = audio.currentTime || 0;
+      const dur = audio.duration || 0;
+      const syncedCur = cur + lyricOffset;
+      curTime.textContent = fmt(cur);
+      durTime.textContent = fmt(dur);
+      if (dur > 0) seek.value = (cur / dur) * 100;
+
+      let activeIdx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        if (syncedCur >= lyrics[i].t) activeIdx = i;
+      }
+
+      if (activeIdx !== lastActiveIdx) {
+        lastActiveIdx = activeIdx;
+        lineEls.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+        if (autoScroll) {
+          scrollLineToCenter(lineEls[activeIdx]);
+        }
+      }
+    });
+
+    seek.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      audio.src = URL.createObjectURL(file);
+      statusText.textContent = `Audio lokal: ${file.name}`;
+      lastActiveIdx = -1;
+      autoScroll = true;
+      updateFollowBtn();
+      audio.play().catch(() => {});
+    });
+  </script>
+</body>
+</html>
