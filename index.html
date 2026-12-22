@@ -8,9 +8,9 @@
     :root {
       --bg: #170d14;
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.56);
+      --muted: rgba(255, 255, 255, 0.58);
       --spotify: #1db954;
-      --dock: rgba(18, 14, 18, 0.9);
+      --dock: rgba(18, 14, 18, 0.92);
     }
     * { box-sizing: border-box; }
     html, body {
@@ -28,13 +28,12 @@
       background:
         linear-gradient(
           180deg,
-          rgba(16, 10, 15, 0.72) 0%,
-          rgba(23, 13, 20, 0.82) 55%,
-          rgba(14, 10, 14, 0.94) 100%
+          rgba(16, 10, 15, 0.62) 0%,
+          rgba(23, 13, 20, 0.68) 55%,
+          rgba(14, 10, 14, 0.88) 100%
         ),
-        url("./13303.jpg") center 30% / cover no-repeat;
-      filter: blur(2px) saturate(1.05);
-      transform: scale(1.04);
+        url("./13303.jpg") center 85% / cover no-repeat;
+      filter: blur(1px) saturate(1.05);
       pointer-events: none;
     }
     .header {
@@ -84,21 +83,29 @@
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 24px 22px 175px;
+      padding: 28px 22px 260px;
     }
     .line {
       padding: 14px 6px;
-      font-size: clamp(22px, 5vw, 34px);
+      font-size: clamp(21px, 4.8vw, 32px);
       font-weight: 800;
       line-height: 1.28;
       letter-spacing: -0.015em;
       color: var(--muted);
-      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
       cursor: pointer;
       overflow-wrap: anywhere;
       transition: color 0.22s ease;
     }
-    .line.passed { color: rgba(255, 255, 255, 0.76); }
+    .line .stamp {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #a8f0c2;
+      vertical-align: middle;
+    }
+    .line.passed { color: rgba(255, 255, 255, 0.78); }
     .line.active { color: #ffffff; }
     .dock {
       position: fixed;
@@ -129,11 +136,7 @@
       color: rgba(255, 255, 255, 0.72);
       font-variant-numeric: tabular-nums;
     }
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .play-btn {
       width: 44px;
       height: 44px;
@@ -151,10 +154,14 @@
       color: #fff;
       border: 0;
       border-radius: 8px;
-      padding: 5px 9px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+    }
+    .mini-btn.accent {
+      background: var(--spotify);
+      color: #08120c;
     }
   </style>
 </head>
@@ -181,13 +188,17 @@
           <span>/</span>
           <span id="durTime">0:00</span>
         </div>
-        <label class="mini-btn" style="cursor:pointer;">
-          MP3 lokal
-          <input id="fileInput" type="file" accept="audio/*" hidden />
-        </label>
+        <div class="controls">
+          <button id="markBtn" class="mini-btn accent" type="button">Catat Waktu</button>
+          <button id="copyBtn" class="mini-btn" type="button">Salin Lirik</button>
+          <label class="mini-btn" style="cursor:pointer;">
+            MP3 lokal
+            <input id="fileInput" type="file" accept="audio/*" hidden />
+          </label>
+        </div>
       </div>
       <div class="row">
-        <span id="statusText">Audio: ./ela-aditya.mp3 • Tap baris lirik untuk lompat</span>
+        <span id="statusText">Audio: ./ela-aditya.mp3 • Baris #1 siap dicatat</span>
       </div>
     </div>
   </footer>
@@ -195,20 +206,60 @@
   <audio id="audio" src="./ela-aditya.mp3" preload="metadata"></audio>
 
   <script>
-    const lyrics = [
-      { t: 0, text: "♪ Intro akustik..." },
-      { t: 9.5, text: "Rumah paling nyaman" },
-      { t: 16.5, text: "Pagi lewat siang, selimut masih jadi raja" },
-      { t: 24, text: "Katanya mau gerak, tapi rebahan pilihan mutlak" },
-      { t: 31.5, text: "Badan terasa capek setelah hari yang panjang" },
-      { t: 39, text: "Di balik mager itu, ada tenangnya dunia" },
-      { t: 47.5, text: "Handuk tersampir manis di ujung kursi" },
-      { t: 55.5, text: "Sore pun datang, mandi masih nanti-nanti" },
-      { t: 64, text: "Ela Rukmana, suaramu menembus ruang tamu" },
-      { t: 72.5, text: "Kadang bikin kaget, kadang bikin tersipu" },
-      { t: 80.5, text: "Namun di situlah aku tahu kamu utuh apa adanya" },
-      { t: 89, text: "Kamu tetap rumah paling nyaman untukku" }
+    const rawLines = [
+      "♪ Rumah paling nyaman",
+      "Pagi lewat siang, selimut masih jadi raja",
+      "Katanya mau gerak, tapi rebahan pilihan mutlak",
+      "Badan terasa capek setelah hari yang panjang",
+      "Di balik mager itu, ada tenangnya dunia",
+      "Handuk tersampir manis di ujung kursi",
+      "Sore pun datang, mandi masih nanti-nanti",
+      "Katamu, “Nanti saja lagi, capek sekali”",
+      "Aneh, dekatmu tetap bikin nyaman hati ini",
+      "Ela, suaramu melengking menembus ruang tamu",
+      "Kadang bikin kaget, kadang bikin tersipu",
+      "Namun di situlah aku tahu kamu utuh apa adanya",
+      "Dari capek, mager, jarang mandi",
+      "Sampai nada tinggi yang selalu seru",
+      "Kamu tetap rumah paling nyaman untukku",
+      "Di sela lelah yang datang tanpa permisi",
+      "Matamu berbinar saat berburu di sudut toko",
+      "Preloved dan thrifting, harta karun kecil ditemukan",
+      "Yang pas di hati, senyummu pun kembali",
+      "Itu bukti masih ada ruang untuk menikmati",
+      "Hal sederhana yang kita temui hari ini",
+      "Biarlah dunia sibuk mengejar sempurna",
+      "Kita punya cara sendiri merayakan cinta",
+      "Tak harus wangi sepanjang waktu tuk merasa berharga",
+      "Cukup jujur, cukup tawa, cukup kita berdua",
+      "Ela, suaramu melengking menembus ruang tamu",
+      "Kadang bikin kaget, kadang bikin tersipu",
+      "Namun di situlah aku tahu kamu utuh apa adanya",
+      "Dari capek, mager, jarang mandi",
+      "Sampai nada tinggi yang selalu seru",
+      "Kamu tetap rumah paling nyaman untukku",
+      "Mungkin di mata orang lain cuma kebiasaan biasa",
+      "Bagiku itu jejak langkah kita yang nyata",
+      "Saat lelahmu datang, perjalanan terasa berat",
+      "Suaramu, hobi thriftingmu, caramu",
+      "Jadi pengikat di setiap hari yang padat",
+      "Ela, suaramu melengking menembus ruang tamu",
+      "Kadang bikin kaget, kadang bikin tersipu",
+      "Namun di situlah aku tahu kamu utuh apa adanya",
+      "Dari capek, mager, jarang mandi",
+      "Sampai nada tinggi yang selalu seru",
+      "Kamu tetap rumah paling nyaman untukku",
+      "Ayo mandi kalau sempat, atau rebahan lagi sebentar",
+      "Apa pun capekmu, harimu, suaramu, dan caramu",
+      "Aku tetap di sini mencintaimu dengan sabar",
+      "Karena bersamamu, yang sederhana",
+      "Selalu terasa besar"
     ];
+
+    const lyrics = rawLines.map((text, idx) => ({
+      t: idx === 0 ? 0 : Number((4 + idx * 6.5).toFixed(1)),
+      text
+    }));
 
     const audio = document.getElementById("audio");
     const playBtn = document.getElementById("playBtn");
@@ -217,10 +268,13 @@
     const durTime = document.getElementById("durTime");
     const lyricsScreen = document.getElementById("lyricsScreen");
     const followBtn = document.getElementById("followBtn");
+    const markBtn = document.getElementById("markBtn");
+    const copyBtn = document.getElementById("copyBtn");
     const fileInput = document.getElementById("fileInput");
     const statusText = document.getElementById("statusText");
 
     let lastActiveIdx = -1;
+    let markIdx = 0;
     let autoScroll = true;
     let programmaticScroll = false;
 
@@ -252,12 +306,20 @@
     const lineEls = lyrics.map((item, idx) => {
       const div = document.createElement("div");
       div.className = "line";
-      div.textContent = item.text;
+      const textSpan = document.createElement("span");
+      textSpan.textContent = item.text;
+      const stampSpan = document.createElement("span");
+      stampSpan.className = "stamp";
+      stampSpan.textContent = `${item.t}s`;
+      div.append(textSpan, stampSpan);
+
       div.addEventListener("click", () => {
+        markIdx = idx;
         audio.currentTime = item.t;
         lastActiveIdx = idx;
         autoScroll = true;
         updateFollowBtn();
+        statusText.textContent = `Baris #${idx + 1} siap dicatat`;
         audio.play().catch(() => {});
       });
       lyricsScreen.appendChild(div);
@@ -270,6 +332,30 @@
       const s = String(Math.floor(sec % 60)).padStart(2, "0");
       return `${m}:${s}`;
     };
+
+    markBtn.addEventListener("click", () => {
+      const t = Number((audio.currentTime || 0).toFixed(1));
+      lyrics[markIdx].t = t;
+      lineEls[markIdx].querySelector(".stamp").textContent = `${t}s`;
+      lastActiveIdx = markIdx;
+      lineEls.forEach((el, i) => {
+        el.classList.toggle("active", i === markIdx);
+        el.classList.toggle("passed", i < markIdx);
+      });
+      scrollToActive(lineEls[markIdx]);
+      statusText.textContent = `Tercatat #${markIdx + 1} = ${t}s`;
+      markIdx = Math.min(lyrics.length - 1, markIdx + 1);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const payload = `const lyrics = ${JSON.stringify(lyrics, null, 2)};`;
+      try {
+        await navigator.clipboard.writeText(payload);
+        statusText.textContent = "Array lirik tersalin — paste ke index.html lalu commit.";
+      } catch {
+        statusText.textContent = "Clipboard diblokir browser — cek detik di tiap baris.";
+      }
+    });
 
     playBtn.addEventListener("click", () => {
       if (audio.paused) {
@@ -317,6 +403,7 @@
       audio.src = URL.createObjectURL(file);
       statusText.textContent = `Audio lokal: ${file.name}`;
       lastActiveIdx = -1;
+      markIdx = 0;
       autoScroll = true;
       updateFollowBtn();
       audio.play().catch(() => {});
